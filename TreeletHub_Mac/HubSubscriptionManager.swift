@@ -45,10 +45,17 @@ final class HubSubscriptionManager: ObservableObject {
 
     init() {
         restoreCache()
+        #if !APP_STORE
+        // 官网 / GitHub 直装包即 TreeletHub Pro：无 App Store 收据，StoreKit 无法完成购买。
+        isSubscribed = true
+        persistCache()
+        return
+        #else
         updatesTask = observeTransactionUpdates()
         Task {
             await refreshFromStore()
         }
+        #endif
     }
 
     deinit {
@@ -56,6 +63,11 @@ final class HubSubscriptionManager: ObservableObject {
     }
 
     func refreshFromStore() async {
+        #if !APP_STORE
+        isSubscribed = true
+        persistCache()
+        return
+        #endif
         isLoading = true
         defer { isLoading = false }
         lastError = nil
@@ -153,6 +165,9 @@ final class HubSubscriptionManager: ObservableObject {
         }
         if let desc = defaults.string(forKey: Self.cachedDescriptionKey), !desc.isEmpty {
             cachedDescription = desc
+        }
+        if defaults.object(forKey: Self.cachedStatusKey) != nil {
+            isSubscribed = defaults.bool(forKey: Self.cachedStatusKey)
         }
     }
 

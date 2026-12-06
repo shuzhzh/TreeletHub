@@ -129,7 +129,11 @@ struct SubscriptionManagementView: View {
 
             HStack(spacing: 12) {
                 Group {
-                    if manager.isSubscribed {
+                    if !HubDistribution.isAppStoreMacBuild {
+                        Text(L("mac.subscription.direct_included"))
+                            .font(.body.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if manager.isSubscribed {
                         Text(L("mac.subscription.subscribed"))
                             .font(.body.weight(.semibold))
                             .frame(minWidth: 128, minHeight: 26)
@@ -157,21 +161,23 @@ struct SubscriptionManagementView: View {
                     }
                 }
 
-                Button {
-                    Task { await manager.restorePurchases() }
-                } label: {
-                    Text(L("mac.subscription.restore"))
-                }
-                .buttonStyle(.bordered)
-                .disabled(manager.isLoading || manager.purchaseInFlight)
+                if HubDistribution.isAppStoreMacBuild {
+                    Button {
+                        Task { await manager.restorePurchases() }
+                    } label: {
+                        Text(L("mac.subscription.restore"))
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(manager.isLoading || manager.purchaseInFlight)
 
-                Button {
-                    Task { await manager.refreshFromStore() }
-                } label: {
-                    Text(L("mac.subscription.refresh"))
+                    Button {
+                        Task { await manager.refreshFromStore() }
+                    } label: {
+                        Text(L("mac.subscription.refresh"))
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(manager.isLoading || manager.purchaseInFlight)
                 }
-                .buttonStyle(.bordered)
-                .disabled(manager.isLoading || manager.purchaseInFlight)
             }
 
             if let err = manager.lastError, !err.isEmpty {

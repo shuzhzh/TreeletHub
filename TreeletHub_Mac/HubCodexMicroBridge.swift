@@ -1,3 +1,4 @@
+#if !APP_STORE
 import AppKit
 import Combine
 import Foundation
@@ -732,3 +733,4 @@ final class HubCodexMicroBridge: ObservableObject {
         }
     }
 }
+#endif

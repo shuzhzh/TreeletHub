@@ -129,3 +129,6 @@ SWIFT
 
 echo "==> 完成: ${OUT_DMG}"
 ls -lh "${OUT_DMG}"
+if [[ -n "${NOTARY_KEYCHAIN_PROFILE:-}" ]]; then
+  "$(cd "$(dirname "$0")/.." && pwd)/scripts/notarize-mac-dmg.sh" "${OUT_DMG}"
+fi

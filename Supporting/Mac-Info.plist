@@ -10,6 +10,12 @@
 	<string>public.app-category.utilities</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>TreeletHub advertises on your local network so iPhones on the same Wi‑Fi can discover and pair with this Mac.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_treelethub._tcp</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>TreeletHub needs Screen Recording access to invoke the system screenshot tool for screenshot shortcuts.</string>
 	<key>NSAppleEventsUsageDescription</key>

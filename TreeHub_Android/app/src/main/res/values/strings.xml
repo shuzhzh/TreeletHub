@@ -60,6 +60,7 @@
     <string name="error_resolve_failed">Could not resolve the service.</string>
     <string name="error_invalid_port">Invalid service port.</string>
     <string name="error_connect_failed">Connection failed.</string>
+    <string name="error_tls_identity_changed">This Mac’s security identity changed. Confirm the pairing code on the Mac and connect again.</string>
 
     <string name="shortcut_volume">Volume</string>
     <string name="shortcut_brightness">Brightness</string>

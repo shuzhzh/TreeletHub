@@ -75,4 +75,8 @@ hdiutil create \
   "${DMG_PATH}"
 
 echo "==> 完成: ${DMG_PATH}"
-echo "    提示：对外分发时建议使用 Archive + Developer ID 签名，并执行 notarytool 公证以消除 Gatekeeper 警告。"
+if [[ -n "${NOTARY_KEYCHAIN_PROFILE:-}" ]]; then
+  "${SCRIPT_DIR}/notarize-mac-dmg.sh" "${DMG_PATH}"
+else
+  echo "    提示：对外分发请用 Developer ID 签名，并设置 NOTARY_KEYCHAIN_PROFILE 后运行 scripts/notarize-mac-dmg.sh 公证装订 DMG。"
+fi

@@ -14,6 +14,13 @@ final class HubMacServer: ObservableObject {
         var paired = false
         var deviceName: String = "iPhone / iPad"
         var deviceId: String?
+        var helloNonce: String?
+        var peerKey: String = ""
+    }
+
+    private struct PairAttemptState {
+        var failures = 0
+        var lockedUntil: Date?
     }
 
     struct ConnectedDevice: Identifiable, Equatable {
@@ -22,10 +29,14 @@ final class HubMacServer: ObservableObject {
     }
 
     private var clients: [UInt64: Client] = [:]
+    private var pairAttempts: [String: PairAttemptState] = [:]
+    private var serverCertSHA256 = ""
 
     let gridStore: HubGridStore
     let pairingStore: HubPairingStore
+    #if !APP_STORE
     let codexMicro: HubCodexMicroBridge?
+    #endif
     /// 当前 Mac 订阅是否有效（由 HubSubscriptionManager 提供）。
     private let isSubscriptionActive: () -> Bool
 
@@ -33,6 +44,18 @@ final class HubMacServer: ObservableObject {
     @Published private(set) var lastError: String?
     @Published private(set) var connectedDevices: [ConnectedDevice] = []
 
+    #if APP_STORE
+    init(
+        gridStore: HubGridStore,
+        pairingStore: HubPairingStore,
+        isSubscriptionActive: @escaping () -> Bool = { false }
+    ) {
+        self.gridStore = gridStore
+        self.pairingStore = pairingStore
+        self.isSubscriptionActive = isSubscriptionActive
+        bindSharedObservers()
+    }
+    #else
     init(
         gridStore: HubGridStore,
         pairingStore: HubPairingStore,
@@ -43,7 +66,14 @@ final class HubMacServer: ObservableObject {
         self.pairingStore = pairingStore
         self.isSubscriptionActive = isSubscriptionActive
         self.codexMicro = codexMicro
+        bindSharedObservers()
+        self.codexMicro?.onStateChange { [weak self] in
+            self?.broadcastCodexMicroState()
+        }
+    }
+    #endif
 
+    private func bindSharedObservers() {
         pairingStore.$pin
             .dropFirst()
             .sink { [weak self] _ in
@@ -56,17 +86,20 @@ final class HubMacServer: ObservableObject {
                 self?.broadcastLayout()
             }
             .store(in: &cancellables)
-
-        codexMicro?.onStateChange { [weak self] in
-            self?.broadcastCodexMicroState()
-        }
     }
 
     func start() {
         stop()
         lastError = nil
-        let parameters = NWParameters.tcp
-        parameters.allowLocalEndpointReuse = true
+        let parameters: NWParameters
+        do {
+            let secured = try HubTLSChannel.serverParameters()
+            parameters = secured.0
+            serverCertSHA256 = secured.certSHA256
+        } catch {
+            lastError = error.localizedDescription
+            return
+        }
         let listener: NWListener
         do {
             listener = try NWListener(using: parameters)
@@ -113,16 +146,37 @@ final class HubMacServer: ObservableObject {
     private func accept(_ connection: NWConnection) {
         let id = nextClientKey
         nextClientKey += 1
-        clients[id] = Client(connection: connection)
+        let peer = Self.peerKey(connection.endpoint)
+        clients[id] = Client(connection: connection, peerKey: peer)
         connection.stateUpdateHandler = { [weak self] state in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                if case .failed = state { self.removeClient(id) }
-                if case .cancelled = state { self.removeClient(id) }
+                switch state {
+                case .ready:
+                    self.sendHello(to: id)
+                case .failed, .cancelled:
+                    self.removeClient(id)
+                default:
+                    break
+                }
             }
         }
         connection.start(queue: .main)
         receiveNext(for: id)
+    }
+
+    private func sendHello(to clientId: UInt64) {
+        let nonce = HubSecurePairing.makeNonce()
+        clients[clientId]?.helloNonce = nonce
+        send(
+            .init(
+                op: HubWireEnvelope.opHello,
+                proto: HubSecurePairing.protocolVersion,
+                nonce: nonce,
+                certSHA256: serverCertSHA256
+            ),
+            to: clientId
+        )
     }
 
     private func removeClient(_ id: UInt64) {
@@ -214,11 +268,16 @@ final class HubMacServer: ObservableObject {
 
         switch env.op {
         case HubWireEnvelope.opPair:
-            guard let pin = env.pin else {
-                send(.init(op: HubWireEnvelope.opError, message: "缺少 PIN"), to: clientId)
+            if isPairingLocked(clientId) {
+                send(.init(op: HubWireEnvelope.opPairResult, ok: false, message: HubMacL10n.string("mac.pair.locked")), to: clientId)
                 return
             }
-            let ok = pairingStore.verify(pin)
+            let ok = verifyPairProof(env, clientId: clientId)
+            if !ok {
+                recordPairFailure(clientId)
+            } else {
+                pairAttempts[clients[clientId]?.peerKey ?? ""] = PairAttemptState()
+            }
             clients[clientId]?.paired = ok
             if ok {
                 let fallback = Self.endpointLabel(clients[clientId]?.connection.endpoint)
@@ -237,7 +296,9 @@ final class HubMacServer: ObservableObject {
             send(.init(op: HubWireEnvelope.opPairResult, ok: ok), to: clientId)
             if ok {
                 sendLayout(to: clientId)
+                #if !APP_STORE
                 sendCodexMicroState(to: clientId)
+                #endif
             }
         case HubWireEnvelope.opTap:
             guard clients[clientId]?.paired == true else {
@@ -400,14 +461,20 @@ final class HubMacServer: ObservableObject {
                 send(.init(op: HubWireEnvelope.opError, message: "未配对"), to: clientId)
                 return
             }
+            #if APP_STORE
+            send(.init(op: HubWireEnvelope.opError, message: "Codex Micro 不可用"), to: clientId)
+            return
+            #else
             guard let bridge = codexMicro else {
                 send(.init(op: HubWireEnvelope.opError, message: "Codex Micro 不可用"), to: clientId)
                 return
             }
+            #endif
             guard let command = HubCodexMicroWire.decodeCommand(env.message) else {
                 send(.init(op: HubWireEnvelope.opError, message: "无效的 Codex Micro 指令"), to: clientId)
                 return
             }
+            #if !APP_STORE
             Task {
                 do {
                     try await bridge.handle(command)
@@ -420,9 +487,54 @@ final class HubMacServer: ObservableObject {
                     }
                 }
             }
+            #endif
         default:
             send(.init(op: HubWireEnvelope.opError, message: "unsupportedOp:\(env.op)"), to: clientId)
         }
+    }
+
+    private func verifyPairProof(_ env: HubWireEnvelope, clientId: UInt64) -> Bool {
+        guard env.proto == HubSecurePairing.protocolVersion else { return false }
+        guard let proof = env.proof, let clientNonce = env.clientNonce, !proof.isEmpty, !clientNonce.isEmpty else {
+            return false
+        }
+        guard let serverNonce = clients[clientId]?.helloNonce, !serverNonce.isEmpty else { return false }
+        if let claimed = env.certSHA256?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+           !claimed.isEmpty,
+           claimed != serverCertSHA256.lowercased()
+        {
+            return false
+        }
+        guard pairingStore.verifyProof(
+            serverNonce: serverNonce,
+            clientNonce: clientNonce,
+            certSHA256: serverCertSHA256,
+            proof: proof
+        ) else {
+            return false
+        }
+        return true
+    }
+
+    private func isPairingLocked(_ clientId: UInt64) -> Bool {
+        let key = clients[clientId]?.peerKey ?? ""
+        guard let until = pairAttempts[key]?.lockedUntil else { return false }
+        return until > Date()
+    }
+
+    private func recordPairFailure(_ clientId: UInt64) {
+        let key = clients[clientId]?.peerKey ?? ""
+        var state = pairAttempts[key] ?? PairAttemptState()
+        state.failures += 1
+        if state.failures >= 5 {
+            let shift = min(state.failures - 5, 5)
+            state.lockedUntil = Date().addingTimeInterval(TimeInterval(15 * (1 << shift)))
+        }
+        pairAttempts[key] = state
+    }
+
+    private static func peerKey(_ endpoint: NWEndpoint) -> String {
+        "\(endpoint)"
     }
 
     private func send(_ envelope: HubWireEnvelope, to clientId: UInt64) {
@@ -442,17 +554,23 @@ final class HubMacServer: ObservableObject {
     }
 
     private func sendCodexMicroState(to clientId: UInt64) {
+        #if !APP_STORE
         guard let bridge = codexMicro else { return }
         send(bridge.snapshotEnvelope(), to: clientId)
+        #else
+        _ = clientId
+        #endif
     }
 
     private func broadcastCodexMicroState() {
+        #if !APP_STORE
         guard let bridge = codexMicro else { return }
         guard let data = try? HubWireCodec.encodeLine(bridge.snapshotEnvelope()) else { return }
         for id in clients.keys {
             guard clients[id]?.paired == true else { continue }
             clients[id]?.connection.send(content: data, isComplete: false, completion: .contentProcessed { _ in })
         }
+        #endif
     }
 
     private func broadcastLayout() {

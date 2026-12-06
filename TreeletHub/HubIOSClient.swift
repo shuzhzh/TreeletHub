@@ -43,13 +43,13 @@ final class HubIOSClient: ObservableObject {
     private var lastSilentReceiveReconnectAt: Date?
     /// 已配对时周期性向 Mac 请求 `layout`，补偿单向推送偶发未刷新。
     private var layoutPullHeartbeatTask: Task<Void, Never>?
+    private var pendingHelloNonce: String?
+    private var pendingCertSHA256: String?
 
     // MARK: - 启动 / 前台静默重连
 
     func restorePairingFromDiskOnLaunch() {
-        guard let data = UserDefaults.standard.data(forKey: HubPairingCache.userDefaultsKey),
-              let cache = try? JSONDecoder().decode(HubPairingCache.self, from: data)
-        else { return }
+        guard let cache = Self.loadPairingCache() else { return }
         pinInput = cache.pin
         cachedBonjourNameForRestore = cache.bonjourServiceName
         didLoadCachedPairing = true
@@ -65,9 +65,7 @@ final class HubIOSClient: ObservableObject {
             return
         }
         guard phase != .browsing, phase != .connecting else { return }
-        guard let data = UserDefaults.standard.data(forKey: HubPairingCache.userDefaultsKey),
-              let cache = try? JSONDecoder().decode(HubPairingCache.self, from: data)
-        else { return }
+        guard let cache = Self.loadPairingCache() else { return }
         pinInput = cache.pin
         cachedBonjourNameForRestore = cache.bonjourServiceName
         isSilentReconnect = true
@@ -134,7 +132,8 @@ final class HubIOSClient: ObservableObject {
         pendingBonjourName = nil
         wantsAutoConnectAfterBrowse = false
         isSilentReconnect = false
-        UserDefaults.standard.removeObject(forKey: HubPairingCache.userDefaultsKey)
+        Self.clearPairingCache()
+        HubTLSChannel.clearAllFingerprints()
         cachedBonjourNameForRestore = nil
         serverDisconnectAlertMessage = nil
         serverReportsSubscriptionActive = false
@@ -182,16 +181,19 @@ final class HubIOSClient: ObservableObject {
         phase = .connecting
         pendingBonjourName = Self.endpointLabel(result.endpoint)
 
-        let conn = NWConnection(to: result.endpoint, using: NWParameters.tcp)
+        pendingHelloNonce = nil
+        pendingCertSHA256 = nil
+        let serviceName = pendingBonjourName ?? "TreeletHub"
+        let conn = NWConnection(to: result.endpoint, using: HubTLSChannel.clientParameters(serviceName: serviceName))
         connection = conn
         conn.stateUpdateHandler = { [weak self] state in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 switch state {
                 case .ready:
-                    self.sendPair(pin: pin)
+                    break
                 case .failed(let e):
-                    self.reportConnectionFailure(e)
+                    self.reportConnectionFailure(e, serviceName: serviceName)
                 case .cancelled:
                     if self.phase != .paired { self.phase = .idle }
                 default:
@@ -229,21 +231,58 @@ final class HubIOSClient: ObservableObject {
         let pin = pinInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard pin.count == 6 else { return }
         let cache = HubPairingCache(pin: pin, bonjourServiceName: pendingBonjourName)
-        if let data = try? JSONEncoder().encode(cache) {
-            UserDefaults.standard.set(data, forKey: HubPairingCache.userDefaultsKey)
+        if let data = try? JSONEncoder().encode(cache),
+           let raw = String(data: data, encoding: .utf8)
+        {
+            HubKeychainStore.set(raw, account: HubKeychainStore.pairingCacheAccount)
+            UserDefaults.standard.removeObject(forKey: HubPairingCache.userDefaultsKey)
         }
     }
 
+    private static func loadPairingCache() -> HubPairingCache? {
+        if let raw = HubKeychainStore.get(account: HubKeychainStore.pairingCacheAccount),
+           let data = raw.data(using: .utf8),
+           let cache = try? JSONDecoder().decode(HubPairingCache.self, from: data)
+        {
+            return cache
+        }
+        guard let data = UserDefaults.standard.data(forKey: HubPairingCache.userDefaultsKey),
+              let cache = try? JSONDecoder().decode(HubPairingCache.self, from: data)
+        else { return nil }
+        if let encoded = try? JSONEncoder().encode(cache),
+           let raw = String(data: encoded, encoding: .utf8)
+        {
+            HubKeychainStore.set(raw, account: HubKeychainStore.pairingCacheAccount)
+            UserDefaults.standard.removeObject(forKey: HubPairingCache.userDefaultsKey)
+        }
+        return cache
+    }
+
+    private static func clearPairingCache() {
+        HubKeychainStore.delete(account: HubKeychainStore.pairingCacheAccount)
+        UserDefaults.standard.removeObject(forKey: HubPairingCache.userDefaultsKey)
+    }
+
     private func sendPair(pin: String) {
+        guard let serverNonce = pendingHelloNonce, let cert = pendingCertSHA256 else { return }
+        let clientNonce = HubSecurePairing.makeNonce()
         let stableDeviceId =
             UIDevice.current.identifierForVendor?.uuidString ??
             "\(UIDevice.current.name)-\(UIDevice.current.model)"
         let reportedName = resolvedReportedDeviceName()
         let env = HubWireEnvelope(
             op: HubWireEnvelope.opPair,
-            pin: pin,
             deviceName: reportedName,
-            deviceId: stableDeviceId
+            deviceId: stableDeviceId,
+            proto: HubSecurePairing.protocolVersion,
+            clientNonce: clientNonce,
+            proof: HubSecurePairing.proof(
+                pin: pin,
+                serverNonce: serverNonce,
+                clientNonce: clientNonce,
+                certSHA256: cert
+            ),
+            certSHA256: cert
         )
         guard let data = try? HubWireCodec.encodeLine(env) else { return }
         connection?.send(content: data, isComplete: false, completion: .contentProcessed { _ in })
@@ -371,7 +410,19 @@ final class HubIOSClient: ObservableObject {
         lastError = error.localizedDescription
     }
 
-    private func reportConnectionFailure(_ error: NWError) {
+    private func reportConnectionFailure(_ error: NWError, serviceName: String? = nil) {
+        if case .tls = error {
+            if let serviceName {
+                HubTLSChannel.clearFingerprint(for: serviceName)
+            } else {
+                HubTLSChannel.clearAllFingerprints()
+            }
+            Self.clearPairingCache()
+            lastError = HubIOSL10n.string("ios.error.tls_identity_changed")
+            phase = .idle
+            endSilentIfNeeded()
+            return
+        }
         if isSilentReconnect, isTransientNWError(error) {
             phase = .idle
             endSilentIfNeeded()
@@ -402,7 +453,6 @@ final class HubIOSClient: ObservableObject {
                 break
             }
         }
-        if case .tls = error { return true }
         return false
     }
 
@@ -428,9 +478,7 @@ final class HubIOSClient: ObservableObject {
         phase = .idle
         isSilentReconnect = true
         wantsAutoConnectAfterBrowse = true
-        if let data = UserDefaults.standard.data(forKey: HubPairingCache.userDefaultsKey),
-           let cache = try? JSONDecoder().decode(HubPairingCache.self, from: data)
-        {
+        if let cache = Self.loadPairingCache() {
             cachedBonjourNameForRestore = cache.bonjourServiceName
         }
         startBrowsing()
@@ -527,6 +575,31 @@ final class HubIOSClient: ObservableObject {
             return
         }
         switch env.op {
+        case HubWireEnvelope.opHello:
+            guard env.proto == HubSecurePairing.protocolVersion,
+                  let nonce = env.nonce, !nonce.isEmpty,
+                  let cert = env.certSHA256, !cert.isEmpty
+            else {
+                if !isSilentReconnect { lastError = HubIOSL10n.string("ios.error.parse_message") }
+                phase = .idle
+                connection?.cancel()
+                return
+            }
+            if let connection,
+               let handshake = HubTLSChannel.handshakeFingerprint(of: connection),
+               handshake != cert.lowercased()
+            {
+                if !isSilentReconnect { lastError = HubIOSL10n.string("ios.error.tls_identity_changed") }
+                HubTLSChannel.clearAllFingerprints()
+                Self.clearPairingCache()
+                phase = .idle
+                connection.cancel()
+                return
+            }
+            pendingHelloNonce = nonce
+            pendingCertSHA256 = cert.lowercased()
+            let pin = pinInput.trimmingCharacters(in: .whitespacesAndNewlines)
+            sendPair(pin: pin)
         case HubWireEnvelope.opPairResult:
             if env.ok == true {
                 phase = .paired

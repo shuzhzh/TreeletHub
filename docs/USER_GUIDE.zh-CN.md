@@ -23,7 +23,7 @@ TreeletHub 在 Mac 上以**蜂巢启动墙**收纳常用应用与快捷方式；
 | Android | [CDN APK](https://models.appda.store/treelethub/TreeletHub.apk) · [Google Play](https://play.google.com/store/apps/details?id=com.treelet.treelethub) |
 | Mac | [CDN DMG](https://models.appda.store/treelethub/TreeletHub.dmg) |
 
-仅安装手机端无法使用——必须同时安装 Mac 客户端并配对。
+手机端可单独打开本机功能。要用手机启动 Mac 应用时，必须同时安装 Mac 客户端并配对。Mac 与手机需同为 **1.3.3**。
 
 ---
 
@@ -112,7 +112,7 @@ Mac App Store 版没有这一项，也不会在手机上出现。Pro 首次使�
 
 - 免费可用最多 **10** 个应用 / 快捷方式。
 - **一次性 $9.99** 解锁 Pro（非订阅、不自动续费）：无限添加、Mac **灵动岛**、Mac **键盘启动器** 等全部 Pro 功能。官网 **TreeletHub Pro** 另含手机键鼠遥控。
-- iOS / Mac：通过 **App Store** 内购；Mac 解锁状态会同步到已配对手机。Android 解锁以各端设置页为准。
+- iPhone / iPad / Mac App Store 版通过 **App Store** 内购。官网 **TreeletHub Pro** 直装包已包含 Pro。Mac 解锁状态会同步到已配对手机。Android 解锁以各端设置页为准。
 
 ---
 

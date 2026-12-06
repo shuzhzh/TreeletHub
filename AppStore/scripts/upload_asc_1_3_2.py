@@ -8,13 +8,24 @@ import json
 import time
 from pathlib import Path
 
+import os
+
 import jwt
 import requests
 
-KEY_PATH = Path("/Users/timshu/TreeletProjects/treelethub/AuthKey_DM8L65H449.p8")
-KEY_ID = "DM8L65H449"
-ISSUER = "f3ef070d-7afe-44fb-a4d2-72d438c38f71"
 BASE = "https://api.appstoreconnect.apple.com"
+
+
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SystemExit(f"缺少环境变量 {name}。请设置 APP_STORE_CONNECT_KEY_ID、APP_STORE_CONNECT_ISSUER_ID、APP_STORE_CONNECT_KEY_PATH。")
+    return value
+
+
+KEY_ID = require_env("APP_STORE_CONNECT_KEY_ID")
+ISSUER = require_env("APP_STORE_CONNECT_ISSUER_ID")
+KEY_PATH = Path(require_env("APP_STORE_CONNECT_KEY_PATH")).expanduser()
 
 ROOT = Path(__file__).resolve().parents[1]
 META = Path(__file__).resolve().parents[2] / "fastlane" / "metadata"
@@ -102,9 +113,9 @@ def patch_localization(loc_id: str, platform: str, locale: str) -> None:
     for key, file in [
         ("description", "description"),
         ("keywords", "keywords"),
-        ("marketingUrl", None),
+        ("marketingUrl", "marketing_url"),
         ("promotionalText", "promotional_text"),
-        ("supportUrl", None),
+        ("supportUrl", "support_url"),
         ("whatsNew", "release_notes"),
     ]:
         if file is None:
@@ -296,6 +307,9 @@ def main() -> None:
             patch_app_info_subtitle(IOS_APP, locale, sub)
     for locale, loc_id in MAC_LOCS.items():
         patch_localization(loc_id, "mac", locale)
+        sub = read_meta("mac", locale, "subtitle")
+        if sub:
+            patch_app_info_subtitle(MAC_APP, locale, sub)
 
     print("== iOS Duo + 6.7 screenshots ==")
     for locale, loc_id in IOS_LOCS.items():

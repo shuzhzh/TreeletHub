@@ -6,8 +6,8 @@
 
 | 通道 | Xcode Scheme | Configuration | 键盘启动器 | 手机键鼠 | 产物 |
 |------|----------------|---------------|------------|----------|------|
-| 官网 / GitHub DMG（TreeletHub Pro） | `TreeletHub_Mac` | `Debug` / `Release` | 有（输入监控） | 有（辅助功能） | `./scripts/package-mac-dmg.sh` 或 `TreeletHub_Mac_release/build-dmg.sh` |
-| App Store Connect | `TreeletHub_Mac_AppStore` | `AppStore` | 无 | 无 | `fastlane mac beta` / `mac release` |
+| 官网 / GitHub DMG（TreeletHub Pro） | `TreeletHub_Mac` | `Debug` / `Release` | 有（输入监控） | 有（辅助功能） | `./scripts/package-mac-dmg.sh` 或 `TreeletHub_Mac_release/build-dmg.sh`；Bundle ID `com.treelet.TreeletHub-Mac.direct` |
+| App Store Connect | `TreeletHub_Mac_AppStore` | `AppStore` | 无 | 无 | `fastlane mac beta` / `mac release`；Bundle ID `com.treelet.TreeletHub-Mac` |
 
 编译条件 `APP_STORE` 只加在 `AppStore` configuration。日常开发请继续用 `TreeletHub_Mac`，不要改 `HubMacFeatureFlags` 里的手写开关。
 
@@ -25,7 +25,7 @@ DMG 放在 `releases/TreeletHub.dmg`，推送 **版本 tag**（如 `v1.2.7`）�
    cp TreeletHub_Mac_release/TreeletHub-Mac-X.Y.Z.dmg releases/TreeletHub.dmg
    cp TreeletHub_Mac_release/TreeletHub-Mac-X.Y.Z.dmg releases/TreeletHub-Mac-X.Y.Z.dmg
    ```
-3. 更新 `.github/workflows/release-dmg.yml` 中的版本化文件名。
+3. workflow 会按 tag（`vX.Y.Z`）自动选择 `releases/TreeletHub-Mac-X.Y.Z.dmg`。
 4. 编写 `docs/release-notes-vX.Y.Z.md`（与 tag 同名，如 `v1.2.7` → `release-notes-v1.2.7.md`），并更新根目录 `CHANGELOG.md`。
 5. 更新 `README.md` 中的功能说明、版本号、截图与下载链接。
 6. 提交并推送 `main`，再打 tag 并推送：
@@ -82,7 +82,7 @@ DMG 放在 `releases/TreeletHub.dmg`，推送 **版本 tag**（如 `v1.2.7`）�
    export TREELET_KEYSTORE_PASSWORD=...
    export TREELET_KEY_ALIAS=key0
    cd TreeHub_Android && ./gradlew :app:bundleRelease
-   python3 scripts/play_release_1_3_2.py   # 或对应版本脚本
+   python3 scripts/play_release_1_3_3.py   # 或对应版本脚本
    ```
    OAuth 凭证：`~/.config/yun/play-oauth.json`（本机私有，勿提交）。
 

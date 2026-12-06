@@ -1,0 +1,15 @@
+TreeletHub is a local-network companion. The iPhone/iPad/Watch apps can be opened on their own (honeycomb launcher, widgets, contacts call, camera). Remote launching Mac apps requires a Mac companion on the same Wi-Fi.
+
+Review setup
+1. Install the Mac App Store build of TreeletHub on a Mac, or download the website Mac app from https://treelet.us/treelethub/#download-mac
+2. Open the Mac app and note the six-digit pairing code
+3. On iPhone, open Connect, enter the code, allow Local Network
+4. Tap a honeycomb tile to launch the matching Mac app
+
+The Mac App Store build does not inject keyboard/mouse events. Keyboard and mouse remote appears only when the paired computer companion provides that capability.
+
+Pro on Mac App Store is a one-time non-consumable purchase, not a subscription. iPhone has no in-app purchase; Pro status is reported by the paired Mac.
+
+Demo videos: https://youtube.com/shorts/koVxMkCqO6Q and https://youtube.com/shorts/Z-G5ocFpQhQ
+Support: https://treelet.us/treelethub/
+Privacy: https://treelet.us/treelethub/treelet-hub-privacy.html

@@ -192,13 +192,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free: up to 10 apps/shortcuts on Mac. One-time Pro unlock ($9.99, not a subscription) removes the limit and unlocks Dynamic Island, Keyboard Launcher, and other Pro features. Purchase on Mac or iPhone via App Store; Mac unlock status syncs to paired phones."
+            "value" : "Free: up to 10 apps/shortcuts on Mac. A one-time Pro unlock on the Mac App Store companion, or the website Mac app, removes the limit and unlocks Dynamic Island, Keyboard Launcher, and other Pro features. Unlock status syncs to paired phones."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "免费：Mac 最多 10 个应用 / 快捷方式。一次性解锁 Pro（$9.99，非订阅）可无限添加，并开启灵动岛、键盘启动器等全部 Pro 功能。可在 Mac 或 iPhone 经 App Store 购买；Mac 解锁状态会同步到已配对手机。"
+            "value" : "免费：Mac 最多 10 个应用 / 快捷方式。在 Mac App Store 伴侣端一次性解锁 Pro，或使用官网 Mac 应用，即可无限添加并开启灵动岛、键盘启动器等功能。解锁状态会同步到已配对手机。"
           }
         }
       }
@@ -2821,6 +2821,23 @@
         }
       }
     },
+    "ios.error.tls_identity_changed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac’s security identity changed. Confirm the pairing code on the Mac and connect again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 的安全身份已变化。请核对 Mac 上的配对码后重新连接。"
+          }
+        }
+      }
+    },
     "ios.error.wrong_pin" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3943,6 +3960,57 @@
         }
       }
     },
+    "ios.settings.section_legal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法律信息"
+          }
+        }
+      }
+    },
+    "ios.settings.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        }
+      }
+    },
+    "ios.settings.terms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户协议"
+          }
+        }
+      }
+    },
     "ios.shortcut.brightness" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4272,13 +4340,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Mac is the App Store build. Keyboard and mouse control needs TreeletHub Pro downloaded from the website."
+            "value" : "Keyboard and mouse control is available when the paired computer companion provides it."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前 Mac 是 App Store 版。键盘与鼠标需要官网下载的 TreeletHub Pro。"
+            "value" : "当配对的电脑伴侣端提供键鼠能力时，即可使用键盘与鼠标遥控。"
           }
         }
       }

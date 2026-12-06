@@ -1390,6 +1390,40 @@
         }
       }
     },
+    "mac.pair.locked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many pairing attempts. Wait a moment and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配对尝试过多，请稍后再试。"
+          }
+        }
+      }
+    },
+    "mac.subscription.direct_included" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This website TreeletHub Pro build already includes every Pro feature."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此官网 TreeletHub Pro 版本已包含全部 Pro 功能。"
+          }
+        }
+      }
+    },
     "mac.input.subscription_required" : {
       "extractionState" : "manual",
       "localizations" : {

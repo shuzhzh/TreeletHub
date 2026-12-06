@@ -60,6 +60,7 @@
     <string name="error_resolve_failed">解析服务失败。</string>
     <string name="error_invalid_port">无效的服务端口。</string>
     <string name="error_connect_failed">连接失败。</string>
+    <string name="error_tls_identity_changed">这台 Mac 的安全身份已变化。请核对 Mac 上的配对码后重新连接。</string>
 
     <string name="shortcut_volume">音量</string>
     <string name="shortcut_brightness">亮度</string>

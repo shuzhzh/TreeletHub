@@ -863,6 +863,17 @@ struct ContentView: View {
             Section {
                 iosLanguageMenu
             }
+
+            Section {
+                Link(destination: URL(string: "https://treelet.us/treelethub/treelet-hub-privacy.html")!) {
+                    Label(iosL("ios.settings.privacy"), systemImage: "hand.raised")
+                }
+                Link(destination: URL(string: "https://treelet.us/treelethub/treelet-hub-terms.html")!) {
+                    Label(iosL("ios.settings.terms"), systemImage: "doc.text")
+                }
+            } header: {
+                Text(iosL("ios.settings.section_legal"))
+            }
         }
         .onChange(of: photoPickerItem) { _, newItem in
             Task {

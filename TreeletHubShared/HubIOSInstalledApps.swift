@@ -1,6 +1,5 @@
 #if os(iOS)
 import Foundation
-import ObjectiveC
 import UIKit
 
 /// 公开 API 启动器：只能打开登记了 URL Scheme 的应用，图标走 App Store artwork。
@@ -898,26 +897,9 @@ nonisolated public enum HubIOSInstalledApps {
         return (extras[bundleIdentifier] ?? []).compactMap(URL.init(string:))
     }
 
-    /// `UIApplication.responds(to:)` 查的是实例方法，会把类方法 `sharedApplication` 判成不存在，
-    /// 于是所有 `open` 都被跳过。这里直接取类方法实现。
-    private static func sharedApplication() -> UIApplication? {
-        guard !isAppExtension else { return nil }
-        let selector = NSSelectorFromString("sharedApplication")
-        guard let method = class_getClassMethod(UIApplication.self, selector) else { return nil }
-        typealias Function = @convention(c) (AnyClass, Selector) -> UIApplication
-        let function = unsafeBitCast(method_getImplementation(method), to: Function.self)
-        return function(UIApplication.self, selector)
-    }
-
     private static func openURL(_ url: URL, completion: ((Bool) -> Void)? = nil) {
         let work: () -> Void = {
-            guard let app = sharedApplication() else {
-                completion?(false)
-                return
-            }
-            app.open(url, options: [:]) { success in
-                completion?(success)
-            }
+            HubIOSURLOpener.open(url, completion: completion)
         }
         if Thread.isMainThread {
             work()

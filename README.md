@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  当前全端 <strong>1.3.2</strong>（Mac · TreeletHub Pro / iOS / Android / Watch）
+  当前全端 <strong>1.3.3</strong>（Mac · TreeletHub Pro / iOS / Android / Watch）
   · <a href="https://models.appda.store/treelethub/TreeletHub.dmg">下载 DMG</a>
-  · <a href="docs/release-notes-v1.3.2.md">本版说明</a>
+  · <a href="docs/release-notes-v1.3.3.md">本版说明</a>
 </p>
 
 ---
@@ -58,7 +58,7 @@ TreeletHub 把常用 Mac 应用收进三套入口，减少在凌乱桌面和 Doc
 
 同一 Wi‑Fi 下用 **6 位配对码** 连接 iPhone、iPad 或 Android，不需要 TreeletHub 账号。多台手机可同时连一台 Mac。
 
-仅安装手机端无法使用，必须先装 Mac 客户端。
+手机端可单独打开蜂巢启动墙、小组件、一键呼叫与相机。要用手机启动 Mac 应用或键鼠遥控时，需要同一 Wi‑Fi 下的 Mac 伴侣端。
 
 ---
 
@@ -102,7 +102,7 @@ TreeletHub 把常用 Mac 应用收进三套入口，减少在凌乱桌面和 Doc
 4. 已配对时，Apps 页 **双指下滑** 可隐藏全部窗口并显示桌面。  
 5. 官网 **TreeletHub Pro**：在「添加快捷方式」加入 **键盘与鼠标**，手机点该格即可触控板 / 键盘遥控（需 **辅助功能**）。Mac App Store 版无此项。
 
-Android 上点按 **Codex** 仍可打开控制键盘（深链接 / 本机 CLI）。ChatGPT、Cursor 以及 iPhone 上的应用启动项都只负责启动。
+手机上的应用启动项只负责在 Mac 上打开对应应用。官网 TreeletHub Pro 可另外把手机当触控板与键盘。
 
 ---
 
@@ -110,9 +110,9 @@ Android 上点按 **Codex** 仍可打开控制键盘（深链接 / 本机 CLI）
 
 | 平台 | 版本 | 链接 |
 |------|------|------|
-| **Mac · TreeletHub Pro** | 1.3.2 | [CDN DMG](https://models.appda.store/treelethub/TreeletHub.dmg)（国内直装） |
-| **iPhone / iPad / Watch** | 1.3.2 | [App Store](https://apps.apple.com/app/treelethub-%E6%95%88%E7%8E%87-%E6%8E%A7%E5%88%B6%E5%8F%B0/id6762348247) |
-| **Android** | 1.3.2 | [CDN APK](https://models.appda.store/treelethub/TreeletHub.apk)（国内直装） · [Google Play](https://play.google.com/store/apps/details?id=com.treelet.treelethub) |
+| **Mac · TreeletHub Pro** | 1.3.3 | [CDN DMG](https://models.appda.store/treelethub/TreeletHub.dmg)（国内直装） |
+| **iPhone / iPad / Watch** | 1.3.3 | [App Store](https://apps.apple.com/app/treelethub-%E6%95%88%E7%8E%87-%E6%8E%A7%E5%88%B6%E5%8F%B0/id6762348247) |
+| **Android** | 1.3.3 | [CDN APK](https://models.appda.store/treelethub/TreeletHub.apk)（国内直装） · [Google Play](https://play.google.com/store/apps/details?id=com.treelet.treelethub) |
 | **产品页** | — | [treelet.us/treelethub](https://treelet.us/treelethub/) |
 
 <p align="center">
@@ -133,7 +133,7 @@ Android 上点按 **Codex** 仍可打开控制键盘（深链接 / 本机 CLI）
 3. 允许 **本地网络**，以便与手机配对。  
 4. 使用键盘启动器时，再允许 **输入监控**；使用手机键鼠时，再允许 **辅助功能**。灵动岛天气可选定位。
 
-系统要求：macOS 14.6 或更高。官网直装包显示名为 TreeletHub Pro。
+系统要求：macOS 14.6 或更高。官网直装包显示名为 TreeletHub Pro，Bundle ID 为 `com.treelet.TreeletHub-Mac.direct`，可与 Mac App Store 版并存。从旧版同 ID 直装升级时，请先退出并删除旧的 TreeletHub Pro，再安装新包。
 
 ---
 
@@ -152,7 +152,8 @@ Android 上点按 **Codex** 仍可打开控制键盘（深链接 / 本机 CLI）
 
 | 版本 | 日期 | 摘要 |
 |------|------|------|
-| **[全端 1.3.2](docs/release-notes-v1.3.2.md)** | 2026-11-17 | 手机键鼠、灵动岛可调尺寸、TreeletHub Pro 品牌 |
+| **[全端 1.3.3](docs/release-notes-v1.3.3.md)** | 2026-12-06 | 加密配对、官网 Pro 直装包独立 Bundle ID |
+| [全端 1.3.2](docs/release-notes-v1.3.2.md) | 2026-11-17 | 手机键鼠、灵动岛可调尺寸、TreeletHub Pro 品牌 |
 | [iOS 1.3.2](docs/app-store-whats-new-ios-v1.3.2.md) | 2026-11-17 | 键鼠遥控格子、Duo/搜索配图 |
 | [Mac 1.3.2](docs/app-store-whats-new-mac-v1.3.2.md) | 2026-11-17 | 灵动岛可调尺寸（App Store 合规包） |
 | [Android 1.3.2](https://github.com/shuzhzh/TreeletHub/releases/tag/android-v1.3.2) | 2026-11-17 | 键鼠遥控、对齐全端 1.3.2 |

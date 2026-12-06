@@ -85,7 +85,7 @@ def upload_store_options(app_identifier:, metadata_path: nil)
     force: true,
     skip_metadata: metadata_path.nil?,
     skip_screenshots: true,
-    precheck_include_in_app_purchases: false
+    precheck_include_in_app_purchases: true
   }
   opts[:metadata_path] = metadata_path if metadata_path
   opts[:team_id] = portal_team_id if portal_team_id
@@ -157,7 +157,7 @@ platform :ios do
         force: true,
         skip_binary: true,
         skip_screenshots: true,
-        precheck_include_in_app_purchases: false
+        precheck_include_in_app_purchases: true
       )
     )
   end
@@ -203,6 +203,20 @@ platform :mac do
     )
   end
 
+  desc "仅本地 Mac App Store 归档（不上传）"
+  lane :build do
+    build_app(
+      project: "TreeletHub.xcodeproj",
+      scheme: mac_scheme,
+      configuration: mac_configuration,
+      export_method: "app-store",
+      clean: true,
+      skip_package_ipa: true,
+      skip_archive: false,
+      xcargs: development_team_xcargs
+    )
+  end
+
   desc "Mac 归档并上传到 Mac App Store（默认不上传文案）"
   lane :release do
     build_app(
@@ -229,7 +243,7 @@ platform :mac do
         force: true,
         skip_binary: true,
         skip_screenshots: true,
-        precheck_include_in_app_purchases: false
+        precheck_include_in_app_purchases: true
       )
     )
   end

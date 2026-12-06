@@ -1,3 +1,4 @@
+#if !APP_STORE
 import AppKit
 import Darwin
 import Foundation
@@ -157,3 +158,4 @@ enum HubCodexCLI {
         }
     }
 }
+#endif

@@ -6,6 +6,16 @@ public struct HubWireEnvelope: Codable, Sendable, Equatable {
     public var pin: String?
     public var deviceName: String?
     public var deviceId: String?
+    /// 协议版本；`hello` / `pair` 使用。
+    public var proto: Int?
+    /// Mac `hello` 下发的一次性 nonce。
+    public var nonce: String?
+    /// 客户端 `pair` 回传的 nonce。
+    public var clientNonce: String?
+    /// HMAC 配对证明，链路上不再发送明文 PIN。
+    public var proof: String?
+    /// Mac TLS 证书 SHA-256，用于把配对证明绑定到当前信道。
+    public var certSHA256: String?
     public var ok: Bool?
     public var slots: [HubSlotConfig]?
     public var pages: [HubPageConfig]?
@@ -38,6 +48,11 @@ public struct HubWireEnvelope: Codable, Sendable, Equatable {
         pin: String? = nil,
         deviceName: String? = nil,
         deviceId: String? = nil,
+        proto: Int? = nil,
+        nonce: String? = nil,
+        clientNonce: String? = nil,
+        proof: String? = nil,
+        certSHA256: String? = nil,
         ok: Bool? = nil,
         slots: [HubSlotConfig]? = nil,
         pages: [HubPageConfig]? = nil,
@@ -61,6 +76,11 @@ public struct HubWireEnvelope: Codable, Sendable, Equatable {
         self.pin = pin
         self.deviceName = deviceName
         self.deviceId = deviceId
+        self.proto = proto
+        self.nonce = nonce
+        self.clientNonce = clientNonce
+        self.proof = proof
+        self.certSHA256 = certSHA256
         self.ok = ok
         self.slots = slots
         self.pages = pages
@@ -81,6 +101,7 @@ public struct HubWireEnvelope: Codable, Sendable, Equatable {
         self.remoteInputAvailable = remoteInputAvailable
     }
 
+    public static let opHello = "hello"
     public static let opPair = "pair"
     public static let opPairResult = "pairResult"
     public static let opLayout = "layout"

@@ -19,8 +19,7 @@ import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
-import java.net.InetSocketAddress
-import java.net.Socket
+import javax.net.ssl.SSLSocket
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +56,10 @@ class HubAndroidClient(
     private var browser: NsdManager.DiscoveryListener? = null
     private var resolveListener: NsdManager.ResolveListener? = null
 
-    private var socket: Socket? = null
+    private var socket: SSLSocket? = null
+    private var pendingHelloNonce: String? = null
+    private var pendingCertSHA256: String? = null
+    private var pendingPairPin: String? = null
     private var reader: BufferedReader? = null
     private var writer: BufferedWriter? = null
     private val writeMutex = Mutex()
@@ -200,6 +202,7 @@ class HubAndroidClient(
         wantsAutoConnectAfterBrowse = false
         isSilentReconnect = false
         HubPairingStore.clear(appContext)
+        HubTlsSockets.clearFingerprints(appContext)
         cachedBonjourNameForRestore = null
     }
 
@@ -461,19 +464,37 @@ class HubAndroidClient(
         }
 
         try {
-            val s = Socket()
-            s.tcpNoDelay = true
-            s.connect(InetSocketAddress(host, port), 12_000)
+            val serviceName = pendingBonjourName ?: resolved.serviceName ?: "TreeletHub"
+            val (s, certHex) = HubTlsSockets.connect(
+                context = appContext,
+                host = host.hostAddress ?: host.hostName,
+                port = port,
+                serviceName = serviceName,
+                timeoutMs = 12_000,
+            )
             val r = BufferedReader(InputStreamReader(s.getInputStream(), Charsets.UTF_8))
             val w = BufferedWriter(OutputStreamWriter(s.getOutputStream(), Charsets.UTF_8))
             socket = s
             reader = r
             writer = w
-            sendPair(pin)
+            pendingHelloNonce = null
+            pendingCertSHA256 = certHex
+            pendingPairPin = pin
             startReadLoop()
         } catch (e: Exception) {
+            val tlsChanged = generateSequence(e as Throwable?) { it.cause }
+                .any { it is java.security.cert.CertificateException && (it.message?.contains("fingerprint") == true) }
             withContext(Dispatchers.Main) {
-                if (!isSilentReconnect) {
+                if (tlsChanged) {
+                    HubTlsSockets.clearFingerprints(appContext)
+                    HubPairingStore.clear(appContext)
+                    update {
+                        it.copy(
+                            lastError = str(R.string.error_tls_identity_changed),
+                            phase = HubClientPhase.Idle,
+                        )
+                    }
+                } else if (!isSilentReconnect) {
                     update { it.copy(lastError = e.message ?: str(R.string.error_connect_failed), phase = HubClientPhase.Idle) }
                 } else {
                     update { it.copy(phase = HubClientPhase.Idle) }
@@ -496,12 +517,18 @@ class HubAndroidClient(
         val deviceId =
             Settings.Secure.getString(appContext.contentResolver, Settings.Secure.ANDROID_ID)
                 ?: "${Build.MANUFACTURER}-${Build.MODEL}"
+        val serverNonce = pendingHelloNonce ?: return
+        val cert = pendingCertSHA256 ?: return
+        val clientNonce = HubSecurePairing.makeNonce()
         sendEnvelope(
             HubWireEnvelope(
                 op = HubWireOps.pair,
-                pin = pin,
                 deviceName = deviceName,
                 deviceId = deviceId,
+                proto = HubSecurePairing.protocolVersion,
+                clientNonce = clientNonce,
+                proof = HubSecurePairing.proof(pin, serverNonce, clientNonce, cert),
+                certSHA256 = cert,
             ),
         )
     }
@@ -600,6 +627,34 @@ class HubAndroidClient(
                 return
             }
         when (env.op) {
+            HubWireOps.hello -> {
+                val nonce = env.nonce
+                val cert = env.certSHA256 ?: pendingCertSHA256
+                if (env.proto != HubSecurePairing.protocolVersion || nonce.isNullOrBlank() || cert.isNullOrBlank()) {
+                    if (!isSilentReconnect) {
+                        update { it.copy(lastError = str(R.string.error_parse_message), phase = HubClientPhase.Idle) }
+                    } else {
+                        update { it.copy(phase = HubClientPhase.Idle) }
+                    }
+                    closeSocket()
+                    return
+                }
+                val handshake = pendingCertSHA256
+                if (!handshake.isNullOrBlank() && handshake != cert.lowercase()) {
+                    HubTlsSockets.clearFingerprints(appContext)
+                    HubPairingStore.clear(appContext)
+                    if (!isSilentReconnect) {
+                        update { it.copy(lastError = str(R.string.error_tls_identity_changed), phase = HubClientPhase.Idle) }
+                    } else {
+                        update { it.copy(phase = HubClientPhase.Idle) }
+                    }
+                    closeSocket()
+                    return
+                }
+                pendingHelloNonce = nonce
+                pendingCertSHA256 = cert.lowercase()
+                pendingPairPin?.let { sendPair(it) }
+            }
             HubWireOps.pairResult -> {
                 if (env.ok == true) {
                     update { it.copy(phase = HubClientPhase.Paired) }

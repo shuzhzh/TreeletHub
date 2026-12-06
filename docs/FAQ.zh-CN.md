@@ -16,7 +16,7 @@
 
 ## 各端都要安装吗？
 
-是的。Mac 端配置蜂巢启动墙并接收指令；手机端是遥控。
+手机端可单独打开本机蜂巢、小组件等。要用手机启动 **Mac 应用** 或键鼠遥控时，需要同一 Wi‑Fi 下的 Mac 伴侣端，并且 Mac 与手机都升级到 **1.3.3**（旧版无法和新版互配）。
 
 - Mac：[CDN DMG](https://models.appda.store/treelethub/TreeletHub.dmg)
 - iPhone / iPad：[App Store](https://apps.apple.com/app/treelethub-%E6%95%88%E7%8E%87-%E6%8E%A7%E5%88%B6%E5%8F%B0/id6762348247)
@@ -31,14 +31,16 @@
 从 [产品页](https://treelet.us/treelethub/) 了解产品；安装包请用 Cloudflare CDN：
 [https://models.appda.store/treelethub/TreeletHub.dmg](https://models.appda.store/treelethub/TreeletHub.dmg)（国内可达，不依赖 GitHub / Mac App Store）。
 
-仅安装 iPhone 版无法使用——必须同时安装 Mac 客户端并配对。
+仅安装手机端无法启动 Mac 应用——需要同时安装 Mac 客户端并配对。
+
+从旧版官网直装升级时，请先退出并删除旧的 TreeletHub Pro，再安装新包（新包 Bundle ID 为 `com.treelet.TreeletHub-Mac.direct`）。
 
 ## Pro 怎么解锁？灵动岛 / 键盘启动器在哪？
 
 - 免费：Mac 最多 **10** 个应用 / 快捷方式。
 - **一次性 $9.99** 解锁 Pro（非订阅）：无限添加、**灵动岛**、**键盘启动器** 等。
 - 入口：Mac 主窗口配对码下方的开关，或右上角 **齿轮 → 灵动岛 / 键盘启动器**；也可打开「使用说明」。
-- iOS / Mac 经 App Store 内购；Mac 解锁状态会同步到已配对手机。Android 以各端设置页为准。
+- iPhone / iPad / Mac App Store 版经 App Store 内购。官网 **TreeletHub Pro** 直装包已包含 Pro，无需再买。Mac 解锁状态会同步到已配对手机。Android 以各端设置页为准。
 
 ## 手机键鼠怎么用？为什么看不到「键盘与鼠标」？
 

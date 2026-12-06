@@ -11,16 +11,25 @@ final class MacHubController: ObservableObject {
     let keyboardHUDStore = HubKeyboardHUDStore()
     let keyboardHUDPresenter = HubKeyboardHUDPresenter()
     let typingSoundMonitor = HubTypingSoundMonitor()
-    let codexMicro: HubCodexMicroBridge
+    #if !APP_STORE
+    let codexMicro: HubCodexMicroBridge?
+    #endif
 
     private var cancellables = Set<AnyCancellable>()
 
     init(subscription: HubSubscriptionManager) {
         let p = HubPairingStore()
         let g = HubGridStore()
-        let micro = HubCodexMicroBridge()
         pairing = p
         grid = g
+        #if APP_STORE
+        server = HubMacServer(
+            gridStore: g,
+            pairingStore: p,
+            isSubscriptionActive: { subscription.isSubscribed }
+        )
+        #else
+        let micro = HubCodexMicroBridge()
         codexMicro = micro
         server = HubMacServer(
             gridStore: g,
@@ -28,6 +37,7 @@ final class MacHubController: ObservableObject {
             isSubscriptionActive: { subscription.isSubscribed },
             codexMicro: micro
         )
+        #endif
 
         pairing.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
@@ -44,10 +54,11 @@ final class MacHubController: ObservableObject {
         keyboardHUDPresenter.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        #if !APP_STORE
         micro.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
-
         micro.start()
+        #endif
     }
 }

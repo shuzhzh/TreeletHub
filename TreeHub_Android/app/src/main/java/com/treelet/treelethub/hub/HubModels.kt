@@ -12,6 +12,7 @@ object HubService {
 }
 
 object HubWireOps {
+    const val hello = "hello"
     const val pair = "pair"
     const val pairResult = "pairResult"
     const val layout = "layout"
@@ -42,6 +43,11 @@ data class HubWireEnvelope(
     val pin: String? = null,
     val deviceName: String? = null,
     val deviceId: String? = null,
+    val proto: Int? = null,
+    val nonce: String? = null,
+    val clientNonce: String? = null,
+    val proof: String? = null,
+    val certSHA256: String? = null,
     val ok: Boolean? = null,
     val slots: List<HubSlotConfig>? = null,
     val pages: List<HubPageConfig>? = null,

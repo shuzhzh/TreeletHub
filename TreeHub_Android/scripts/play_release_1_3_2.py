@@ -113,7 +113,8 @@ def main() -> None:
                 {
                     "name": f"{VERSION_CODE} ({VERSION_NAME})",
                     "versionCodes": [str(VERSION_CODE)],
-                    "status": "completed",
+                    "status": "inProgress",
+                    "userFraction": 0.1,
                     "releaseNotes": [
                         {"language": "zh-CN", "text": NOTES_ZH},
                         {"language": "en-US", "text": NOTES_EN},
@@ -121,7 +122,7 @@ def main() -> None:
                 }
             ],
         }
-        print("update production track → completed (full rollout / review)")
+        print("update production track → inProgress 10% rollout")
         updated = api(
             "PUT",
             f"/androidpublisher/v3/applications/{PACKAGE}/edits/{edit_id}/tracks/production",

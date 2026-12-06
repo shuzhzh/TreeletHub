@@ -2,7 +2,18 @@
 
 本文件记录 TreeletHub 面向用户的版本变化。GitHub 仓库首页可直接打开本页；安装包说明也在 [Releases](https://github.com/shuzhzh/TreeletHub/releases)。
 
-## [1.3.2] — 2026-11-17（全端，当前）
+## [1.3.3] — 2026-12-06（全端，当前）
+
+全端必须一起升级：配对改为 TLS + HMAC，**1.3.2 及更早客户端无法与 1.3.3 Mac 互通**。Apple build **35**；Android `versionCode` **8**。
+
+- 官网 Direct 包改用 `com.treelet.TreeletHub-Mac.direct`，关闭沙盒，并视为已含 Pro。从旧版同 ID 直装升级时，请先退出并删除旧应用再安装。
+- 局域网会话改为 TLS；配对码只留在本机 Keychain / 加密存储，链路上发送 HMAC 证明。
+- Mac 安全身份变化时，手机会提示重新配对。
+- 补隐私清单、加密合规键、Mac Bonjour 声明、审核备注与商店文案。
+
+详细说明：[docs/release-notes-v1.3.3.md](docs/release-notes-v1.3.3.md)
+
+## [1.3.2] — 2026-11-17（全端）
 
 经 App Store Connect API 核对后统一升版：**Mac / iOS / Watch / Widget / Android = 1.3.2**；Apple build **34**；Android `versionCode` **7**。
 

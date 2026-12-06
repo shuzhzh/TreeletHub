@@ -23,7 +23,7 @@ Typical setup: leave TreeletHub running on the Mac; use your phone from another 
 | Android | [CDN APK](https://models.appda.store/treelethub/TreeletHub.apk) · [Google Play](https://play.google.com/store/apps/details?id=com.treelet.treelethub) |
 | Mac | [CDN DMG](https://models.appda.store/treelethub/TreeletHub.dmg) |
 
-The phone app alone cannot launch Mac apps—you must install the Mac client and pair.
+The phone app can run its on-device honeycomb by itself. Launching Mac apps still needs the Mac client on the same Wi‑Fi, and both sides must be **1.3.3**.
 
 ---
 
@@ -112,7 +112,7 @@ Ideal for binding Chrome, WeChat, Terminal, and other daily apps to muscle-memor
 
 - Free: up to **10** apps/shortcuts on Mac.
 - **One-time $9.99** Pro unlock (not a subscription, no auto-renewal): unlimited apps, Mac **Dynamic Island**, Mac **Keyboard Launcher**, and other Pro features. Website **TreeletHub Pro** also includes phone trackpad / keyboard remote.
-- iOS / Mac: **App Store** in-app purchase; Mac unlock status syncs to paired phones. Android unlock follows each client’s Settings page.
+- iPhone / iPad / Mac App Store builds use an **App Store** in-app purchase. The website **TreeletHub Pro** DMG already includes Pro. Mac unlock status syncs to paired phones. Android unlock follows each client’s Settings page.
 
 ---
 
