@@ -1,4 +1,3 @@
-• Continued polish for phone honeycomb, Home Screen widgets, and one-tap calling
-• Keyboard & Mouse remote when the computer companion provides it
-• Shows or hides the trackpad tile based on companion capabilities
+• Encrypted pairing with the computer companion; the pairing code is no longer sent on the local network
+• Update the computer companion at the same time; older versions cannot pair
 • Stability and compatibility improvements
